@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Framework Foundation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Background Effects */
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        /* Top Bar Container */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 107, 107, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff6b6b;
+            letter-spacing: 1px;
+        }
+
+        .status-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 10px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .status-icon {
+            width: 12px;
+            height: 12px;
+            background: #ff6b6b;
+            border-radius: 50%;
+        }
+
+        .status-value {
+            font-weight: 600;
+            font-size: 12px;
+            min-width: 20px;
+        }
+
+        .settings-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Main Content Container */
+        .content-container {
+            margin-top: 50px;
+            margin-bottom: 70px;
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .main-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%;
+            height: 100%;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-card:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: scale(1.02);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .content-card.active {
+            background: rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+        }
+
+        .card-content {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+        }
+
+        /* Side Panel Containers */
+        .side-panel {
+            position: absolute;
+            width: 70px;
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            border-radius: 15px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .left-panel {
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .right-panel {
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .panel-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .panel-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Bottom Bar Container */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 107, 107, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .bottom-btn {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .bottom-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .bottom-btn.primary {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .bottom-btn.primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Modal Containers */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(26, 26, 46, 0.95);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 300px;
+            width: 90%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.open .modal-container {
+            opacity: 1;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            text-align: center;
+        }
+
+        .modal-content {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Layout Variants */
+        .layout-variant-1 {
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .layout-variant-2 {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+        }
+
+        .layout-variant-3 {
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 3000;
+            font-size: 12px;
+            max-width: 200px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .side-panel {
+                width: 60px;
+            }
+            
+            .panel-btn {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .bottom-btn {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .bottom-btn.primary {
+                width: 48px;
+                height: 48px;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Loading States */
+        .loading-dots {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 50%;
+            border-top-color: #ff6b6b;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Utility Classes */
+        .hidden { display: none; }
+        .fade-in { opacity: 1; }
+        .fade-out { opacity: 0; }
+        .scale-in { transform: scale(1); }
+        .scale-out { transform: scale(0.8); }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects" id="bgEffects"></div>
+
+    <!-- Top Bar Container -->
+    <div class="top-bar">
+        <div class="logo">UI FRAMEWORK</div>
+        <div class="status-container">
+            <div class="status-item">
+                <div class="status-icon"></div>
+                <div class="status-value" id="status1">Ready</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon"></div>
+                <div class="status-value" id="status2">0</div>
+            </div>
+        </div>
+        <div class="settings-btn" onclick="toggleSettings()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="content-container">
+        <!-- Side Panel Containers -->
+        <div class="side-panel left-panel">
+            <div class="panel-btn" onclick="showNotification('Navigation panel')" title="Navigation">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+            </div>
+            <div class="panel-btn" onclick="showNotification('Tools panel')" title="Tools">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-8.94 8.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 8.94-8.94l-3.76 3.76z"></path>
+                </svg>
+            </div>
+            <div class="panel-btn" onclick="showNotification('Layout options')" title="Layouts">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+            </div>
+        </div>
+
+        <div class="side-panel right-panel">
+            <div class="panel-btn" onclick="showNotification('Details panel')" title="Details">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+            </div>
+            <div class="panel-btn" onclick="showNotification('Properties panel')" title="Properties">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                    <path d="M2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                </svg>
+            </div>
+            <div class="panel-btn" onclick="showNotification('Actions panel')" title="Actions">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="content-grid" id="contentGrid">
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 1</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 2</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 3</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 4</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 5</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 6</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 7</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 8</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 9</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 10</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 11</div>
+                    </div>
+                </div>
+                <div class="content-card" onclick="toggleCard(this)">
+                    <div class="card-content">
+                        <div class="card-icon"></div>
+                        <div>Container 12</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Bar Container -->
+    <div class="bottom-bar">
+        <div class="bottom-btn" onclick="showNotification('Navigation menu')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+        </div>
+        <div class="bottom-btn" onclick="showNotification('View options')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+        </div>
+        <div class="bottom-btn primary" onclick="triggerPrimaryAction()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+        </div>
+        <div class="bottom-btn" onclick="showNotification('Settings')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </div>
+        <div class="bottom-btn" onclick="showNotification('More options')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Modal Container -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-container">
+            <div class="modal-header">UI Framework</div>
+            <div class="modal-content">
+                This is a flexible UI framework designed for experimentation with layouts, containers, and interaction patterns. Perfect for prototyping different interface designs.
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <span id="notificationText">Notification message</span>
+    </div>
+
+    <script>
+        // UI Framework Controller
+        class UIFramework {
+            constructor() {
+                this.statusValues = {
+                    status1: 'Ready',
+                    status2: 0
+                };
+                this.init();
+            }
+
+            init() {
+                this.setupBackgroundEffects();
+                this.startAnimations();
+                this.setupEventListeners();
+            }
+
+            setupBackgroundEffects() {
+                const bgSketch = (p) => {
+                    let time = 0;
+                    
+                    p.setup = () => {
+                        const canvas = p.createCanvas(window.innerWidth, window.innerHeight);
+                        canvas.parent('bgEffects');
+                        p.noFill();
+                    };
+                    
+                    p.draw = () => {
+                        p.clear();
+                        p.stroke(255, 107, 107, 20);
+                        p.strokeWeight(1);
+                        
+                        for (let x = 0; x < p.width; x += 60) {
+                            for (let y = 0; y < p.height; y += 60) {
+                                const wave = p.sin(time + x * 0.01 + y * 0.01) * 15;
+                                p.circle(x, y, 15 + wave);
+                            }
+                        }
+                        
+                        time += 0.02;
+                    };
+                    
+                    p.windowResized = () => {
+                        p.resizeCanvas(window.innerWidth, window.innerHeight);
+                    };
+                };
+                
+                new p5(bgSketch);
+            }
+
+            setupEventListeners() {
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    switch(e.key) {
+                        case 'Escape':
+                            this.closeModal();
+                            break;
+                        case 'l':
+                            this.cycleLayout();
+                            break;
+                        case 's':
+                            this.toggleSettings();
+                            break;
+                    }
+                });
+
+                // Touch gestures
+                let touchStartX = 0;
+                let touchStartY = 0;
+                
+                document.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                });
+                
+                document.addEventListener('touchend', (e) => {
+                    const touchEndX = e.changedTouches[0].clientX;
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const deltaX = touchEndX - touchStartX;
+                    const deltaY = touchEndY - touchStartY;
+                    
+                    if (Math.abs(deltaX) > 100) {
+                        if (deltaX > 0) {
+                            showNotification('Swipe right detected');
+                        } else {
+                            showNotification('Swipe left detected');
+                        }
+                    }
+                });
+            }
+
+            startAnimations() {
+                // Animate status items
+                anime({
+                    targets: '.status-item',
+                    scale: [0, 1],
+                    opacity: [0, 1],
+                    delay: anime.stagger(200),
+                    duration: 800,
+                    easing: 'easeOutElastic(1, .8)'
+                });
+
+                // Animate content cards
+                anime({
+                    targets: '.content-card',
+                    scale: [0, 1],
+                    opacity: [0, 1],
+                    delay: anime.stagger(50, {grid: [4, 3], from: 'center'}),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+
+                // Animate side panels
+                anime({
+                    targets: '.side-panel',
+                    translateX: [100, 0],
+                    opacity: [0, 1],
+                    delay: 1000,
+                    duration: 800,
+                    easing: 'easeOutQuart'
+                });
+
+                // Animate bottom bar
+                anime({
+                    targets: '.bottom-btn',
+                    translateY: [100, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100, {start: 1200}),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+
+                // Pulse animation for primary button
+                setInterval(() => {
+                    const primaryBtn = document.querySelector('.bottom-btn.primary');
+                    primaryBtn.classList.add('pulse-animation');
+                    setTimeout(() => primaryBtn.classList.remove('pulse-animation'), 2000);
+                }, 4000);
+            }
+
+            cycleLayout() {
+                const grid = document.getElementById('contentGrid');
+                const layouts = ['', 'layout-variant-1', 'layout-variant-2', 'layout-variant-3'];
+                const currentLayout = grid.className.split(' ').find(cls => cls.startsWith('layout-variant')) || '';
+                const currentIndex = layouts.indexOf(currentLayout);
+                const nextIndex = (currentIndex + 1) % layouts.length;
+                
+                // Remove all layout classes
+                layouts.forEach(layout => {
+                    if (layout) grid.classList.remove(layout);
+                });
+                
+                // Add new layout
+                if (layouts[nextIndex]) {
+                    grid.classList.add(layouts[nextIndex]);
+                }
+                
+                showNotification(`Layout ${nextIndex + 1} applied`);
+                
+                // Animate layout change
+                anime({
+                    targets: '.content-card',
+                    scale: [1, 0.8, 1],
+                    duration: 400,
+                    delay: anime.stagger(30),
+                    easing: 'easeOutQuart'
+                });
+            }
+
+            toggleSettings() {
+                this.toggleModal();
+            }
+
+            toggleModal() {
+                const overlay = document.getElementById('modalOverlay');
+                overlay.classList.toggle('open');
+            }
+
+            closeModal() {
+                const overlay = document.getElementById('modalOverlay');
+                overlay.classList.remove('open');
+            }
+
+            updateStatus(key, value) {
+                this.statusValues[key] = value;
+                const element = document.getElementById(key);
+                if (element) {
+                    anime({
+                        targets: element,
+                        innerHTML: value,
+                        duration: 500,
+                        easing: 'easeOutQuart'
+                    });
+                }
+            }
+        }
+
+        // Global functions
+        function toggleSettings() {
+            uiFramework.toggleModal();
+        }
+
+        function toggleModal() {
+            uiFramework.toggleModal();
+        }
+
+        function closeModal() {
+            uiFramework.closeModal();
+        }
+
+        function toggleCard(card) {
+            card.classList.toggle('active');
+            
+            // Update counter
+            const activeCards = document.querySelectorAll('.content-card.active').length;
+            uiFramework.updateStatus('status2', activeCards);
+            
+            // Animate card
+            anime({
+                targets: card,
+                scale: [1, 1.05, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            showNotification(`Container ${card.textContent.trim()} ${card.classList.contains('active') ? 'activated' : 'deactivated'}`);
+        }
+
+        function triggerPrimaryAction() {
+            // Cycle through layout variants
+            uiFramework.cycleLayout();
+            
+            // Animate primary button
+            anime({
+                targets: '.bottom-btn.primary',
+                scale: [1, 1.2, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            
+            text.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2500);
+        }
+
+        // Initialize framework
+        let uiFramework;
+        document.addEventListener('DOMContentLoaded', () => {
+            uiFramework = new UIFramework();
+            
+            setTimeout(() => {
+                showNotification('UI Framework loaded. Press L to cycle layouts.');
+            }, 2000);
+            
+            // Simulate status updates
+            setInterval(() => {
+                const randomValue = Math.floor(Math.random() * 100);
+                uiFramework.updateStatus('status2', randomValue);
+            }, 8000);
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            // Responsive adjustments would go here
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Layout Variants</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .layout-section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .layout-demo {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .demo-header {
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+        }
+
+        .demo-content {
+            min-height: 300px;
+            position: relative;
+        }
+
+        .demo-footer {
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        /* Layout Variant 1: Dashboard */
+        .layout-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            height: 300px;
+        }
+
+        .dashboard-main {
+            grid-row: 1 / -1;
+            background: rgba(255, 107, 107, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .dashboard-side {
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Layout Variant 2: Feed */
+        .layout-feed {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 15px;
+            height: 300px;
+        }
+
+        .feed-nav {
+            background: rgba(255, 107, 107, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .feed-content {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .feed-sidebar {
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Layout Variant 3: Canvas */
+        .layout-canvas {
+            display: grid;
+            grid-template-columns: 60px 1fr 200px;
+            grid-template-rows: 1fr;
+            gap: 15px;
+            height: 300px;
+        }
+
+        .canvas-toolbar {
+            background: rgba(255, 107, 107, 0.2);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px 0;
+        }
+
+        .canvas-main {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .canvas-properties {
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Layout Variant 4: Cards */
+        .layout-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            height: 300px;
+        }
+
+        .card-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .card-item:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        /* Layout Variant 5: List */
+        .layout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .list-icon {
+            width: 30px;
+            height: 30px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .list-content {
+            flex: 1;
+        }
+
+        .list-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .list-subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Layout Variant 6: Grid */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            height: 300px;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .grid-item:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Toolbar Items */
+        .toolbar-item {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toolbar-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .layout-dashboard {
+                grid-template-columns: 1fr;
+                grid-template-rows: 2fr 1fr 1fr;
+            }
+            
+            .layout-feed {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60px 1fr 80px;
+            }
+            
+            .layout-canvas {
+                grid-template-columns: 50px 1fr;
+                grid-template-rows: 1fr;
+            }
+            
+            .canvas-properties {
+                display: none;
+            }
+            
+            .layout-cards {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .card-item {
+                height: 120px;
+            }
+            
+            .layout-grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Navigation */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 107, 107, 0.3);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="back-btn" onclick="window.location.href='index.html'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+        </svg>
+    </div>
+
+    <div class="container">
+        <div class="header fade-in-up">
+            <div class="title">UI Layout Variants</div>
+            <div class="subtitle">Different container arrangements for various content types</div>
+        </div>
+
+        <!-- Layout Variant 1: Dashboard -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">Dashboard Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Dashboard</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Analytics Overview</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-dashboard">
+                        <div class="dashboard-main">
+                            Main Content Area
+                        </div>
+                        <div class="dashboard-side">
+                            Side Panel 1
+                        </div>
+                        <div class="dashboard-side">
+                            Side Panel 2
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Dashboard</div>
+                    <div style="font-size: 12px;">Analytics</div>
+                    <div style="font-size: 12px;">Settings</div>
+                    <div style="font-size: 12px;">Export</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Variant 2: Feed -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">Feed Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Content Feed</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Real-time Updates</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-feed">
+                        <div class="feed-nav">
+                            Navigation
+                        </div>
+                        <div class="feed-content">
+                            Main Feed Content
+                        </div>
+                        <div class="feed-sidebar">
+                            Sidebar
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Home</div>
+                    <div style="font-size: 12px;">Search</div>
+                    <div style="font-size: 12px;">Post</div>
+                    <div style="font-size: 12px;">Profile</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Variant 3: Canvas -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">Canvas Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Creative Canvas</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Design Workspace</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-canvas">
+                        <div class="canvas-toolbar">
+                            <div class="toolbar-item"></div>
+                            <div class="toolbar-item"></div>
+                            <div class="toolbar-item"></div>
+                            <div class="toolbar-item"></div>
+                            <div class="toolbar-item"></div>
+                        </div>
+                        <div class="canvas-main">
+                            Canvas Area
+                        </div>
+                        <div class="canvas-properties">
+                            Properties Panel
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Tools</div>
+                    <div style="font-size: 12px;">Layers</div>
+                    <div style="font-size: 12px;">Export</div>
+                    <div style="font-size: 12px;">Settings</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Variant 4: Cards -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">Cards Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Card Collection</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Browse Items</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-cards">
+                        <div class="card-item">
+                            <div class="card-icon"></div>
+                            <div class="card-title">Item 1</div>
+                            <div class="card-desc">Description text</div>
+                        </div>
+                        <div class="card-item">
+                            <div class="card-icon"></div>
+                            <div class="card-title">Item 2</div>
+                            <div class="card-desc">Description text</div>
+                        </div>
+                        <div class="card-item">
+                            <div class="card-icon"></div>
+                            <div class="card-title">Item 3</div>
+                            <div class="card-desc">Description text</div>
+                        </div>
+                        <div class="card-item">
+                            <div class="card-icon"></div>
+                            <div class="card-title">Item 4</div>
+                            <div class="card-desc">Description text</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Filter</div>
+                    <div style="font-size: 12px;">Sort</div>
+                    <div style="font-size: 12px;">Search</div>
+                    <div style="font-size: 12px;">View</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Variant 5: List -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">List Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Item List</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Detailed View</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-list">
+                        <div class="list-item">
+                            <div class="list-icon"></div>
+                            <div class="list-content">
+                                <div class="list-title">List Item 1</div>
+                                <div class="list-subtitle">Subtitle description</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-icon"></div>
+                            <div class="list-content">
+                                <div class="list-title">List Item 2</div>
+                                <div class="list-subtitle">Subtitle description</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-icon"></div>
+                            <div class="list-content">
+                                <div class="list-title">List Item 3</div>
+                                <div class="list-subtitle">Subtitle description</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-icon"></div>
+                            <div class="list-content">
+                                <div class="list-title">List Item 4</div>
+                                <div class="list-subtitle">Subtitle description</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-icon"></div>
+                            <div class="list-content">
+                                <div class="list-title">List Item 5</div>
+                                <div class="list-subtitle">Subtitle description</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Add New</div>
+                    <div style="font-size: 12px;">Filter</div>
+                    <div style="font-size: 12px;">Sort</div>
+                    <div style="font-size: 12px;">Select</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Variant 6: Grid -->
+        <div class="layout-section fade-in-up">
+            <div class="section-title">Grid Layout</div>
+            <div class="layout-demo">
+                <div class="demo-header">
+                    <div style="font-size: 14px; font-weight: 600;">Grid View</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Compact Layout</div>
+                </div>
+                <div class="demo-content">
+                    <div class="layout-grid">
+                        <div class="grid-item">1</div>
+                        <div class="grid-item">2</div>
+                        <div class="grid-item">3</div>
+                        <div class="grid-item">4</div>
+                        <div class="grid-item">5</div>
+                        <div class="grid-item">6</div>
+                        <div class="grid-item">7</div>
+                        <div class="grid-item">8</div>
+                        <div class="grid-item">9</div>
+                        <div class="grid-item">10</div>
+                        <div class="grid-item">11</div>
+                        <div class="grid-item">12</div>
+                    </div>
+                </div>
+                <div class="demo-footer">
+                    <div style="font-size: 12px;">Grid</div>
+                    <div style="font-size: 12px;">List</div>
+                    <div style="font-size: 12px;">Filter</div>
+                    <div style="font-size: 12px;">Sort</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all layout sections
+        document.querySelectorAll('.layout-section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.6s ease-out';
+            observer.observe(section);
+        });
+
+        // Add hover effects to interactive elements
+        document.querySelectorAll('.card-item, .list-item, .grid-item').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                anime({
+                    targets: item,
+                    scale: 1.05,
+                    duration: 200,
+                    easing: 'easeOutQuart'
+                });
+            });
+
+            item.addEventListener('mouseleave', () => {
+                anime({
+                    targets: item,
+                    scale: 1,
+                    duration: 200,
+                    easing: 'easeOutQuart'
+                });
+            });
+
+            item.addEventListener('click', () => {
+                anime({
+                    targets: item,
+                    scale: [1, 0.95, 1],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            });
+        });
+
+        // Animate toolbar items
+        document.querySelectorAll('.toolbar-item').forEach((item, index) => {
+            item.addEventListener('click', () => {
+                anime({
+                    targets: item,
+                    scale: [1, 1.2, 1],
+                    duration: 200,
+                    easing: 'easeOutQuart'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
